@@ -61,12 +61,6 @@
         display: none !important;
       }
 
-      .notice {
-        margin: 0 0 14px;
-        color: var(--muted);
-        font-size: 13px;
-      }
-
       .err {
         margin: 8px 0 0;
         color: #ff6b6b;
@@ -149,7 +143,6 @@
           if (res.ok && data.ok) {
             document.getElementById("letter").innerHTML = data.body;
             document.getElementById("letter").hidden = false;
-            document.getElementById("notice").hidden = false;
             document.getElementById("notebox").hidden = false;
             return;
           }
