@@ -170,17 +170,9 @@
         </form>
       </div>
 
-      <div id="letter" hidden>
-        <!-- APOLOGY LETTER: NO PROFILE PHOTO OR AVATAR -->
-
-      <p>Hello JemJem, kamusta na ikaw? okay lang ikaw? may sinasabi po sila? napagalitan ikaw? sorry talaga sa nagawa ko, nag aalala tuloy ako sayo, sana hindi na ikaw pinagalitan </p>
-
-      <p>First of all gusto ko lang po na mag sorry sa lahat ng nagawa ko sayo, sa kakulitan ko, sa katigasan ng ulo ko sorry, pasensya na din kung puro nalang ako sorry sayo tapos wala man akong binabago kahit minsan ng ppromise pa ako, andami dami ko nang nagawa na kasalanan sayo 😓 sorry talaga, i know na hindi na mababalik ng kaka sorry ko yung mga yon, pero i really mean it po, and now, i will promise you na hinding hindi na talaga mauulit ang mga yon, pangako ko yan, sorry talaga, kasalanan ko din pasensya na JemJem, pero ayun po yung pinopromise ko, hinding hindi na mauulit yung mga ganon, sorry </p>
-
-      <p>pero sana po di na ikaw talaga pinagalitan kasi nag aalala ako, hindi ko alam kung anong nangyari sayo, na g-guilty ako ng sobra, sorry talaga JemJem, sana okay lang kayo jan, sorry</p>
-
-      <p>and I don't expect you to chat me po na kung napano ikaw or kung kamusta ikaw, lalo na at galit ikaw sakin, pero sana kahit hint lang po, like do a notes or something po, kung kamusta man ikaw i hope okay kalang</p>
-      </div>
+      <!-- The letter is not in this page. It lives server-side and is fetched
+           only when the correct password is sent. -->
+      <div id="letter" hidden></div>
     </main>
 
     <script>
@@ -191,14 +183,34 @@
         this.textContent = show ? "Hide" : "Show";
       });
 
-      document.getElementById("gate-form").addEventListener("submit", function (e) {
+      var API = "https://zoerojsuuhxsvunljpmt.supabase.co/functions/v1/read-letter";
+
+      document.getElementById("gate-form").addEventListener("submit", async function (e) {
         e.preventDefault();
-        var ok = document.getElementById("pw").value.trim().toLowerCase() === "april02";
-        document.getElementById("err").hidden = ok;
-        if (ok) {
-          document.getElementById("gate").hidden = true;
-          document.getElementById("letter").hidden = false;
+        var err = document.getElementById("err");
+        var btn = this.querySelector('button[type="submit"]');
+        err.hidden = true;
+        btn.disabled = true;
+        try {
+          var res = await fetch(API, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ password: document.getElementById("pw").value }),
+          });
+          var data = await res.json();
+          if (res.ok && data.ok) {
+            var letter = document.getElementById("letter");
+            letter.innerHTML = data.body;
+            document.getElementById("gate").hidden = true;
+            letter.hidden = false;
+            return;
+          }
+          err.textContent = "That's not it — try again.";
+        } catch (_) {
+          err.textContent = "May problema sa koneksyon — subukan ulit.";
         }
+        err.hidden = false;
+        btn.disabled = false;
       });
     </script>
   </body>
