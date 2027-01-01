@@ -55,7 +55,7 @@ const server = http.createServer((req, res) => {
 
   if (req.method === 'GET' && FILES[url]) {
     const [file, type] = FILES[url];
-    return reply(200, fs.readFileSync(path.join(__dirname, 'public', file)), { 'Content-Type': type });
+    return reply(200, fs.readFileSync(path.join(__dirname, 'docs', file)), { 'Content-Type': type });
   }
   reply(404, 'Not found');
 });

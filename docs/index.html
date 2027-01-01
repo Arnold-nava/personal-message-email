@@ -22,7 +22,7 @@
 <body>
 <main>
   <div class="sender">
-    <img src="/photo.png" width="64" height="64" alt="Photo of Your Name">
+    <img src="photo.png" width="64" height="64" alt="Photo of Your Name">
     <div><strong>Your Name</strong><span>Personal message</span></div>
   </div>
 
@@ -36,11 +36,15 @@
   <p>Sincerely,<br>Your Name</p>
   <!-- ===== END OF LETTER ===== -->
 
-  <footer>This page counts visits and active reading time, and the email button counts clicks. Your Name can see those totals. No cookies, IP addresses or device details are saved. Nothing is counted if your browser sends a Do Not Track or Global Privacy Control signal.</footer>
+  <footer id="notice" hidden>This page counts visits and active reading time, and the email button counts clicks. Your Name can see those totals. No cookies, IP addresses or device details are saved. Nothing is counted if your browser sends a Do Not Track or Global Privacy Control signal.</footer>
 </main>
 <script>
-  if (!navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
-    const send = data => navigator.sendBeacon('/event', JSON.stringify(data));
+  // GitHub Pages cannot store counts, so analytics is off. With server.js, set this to '/event',
+  // link the email button to /read, and tell the reader in the email that clicks are counted.
+  const ANALYTICS_URL = '';
+  document.getElementById('notice').hidden = !ANALYTICS_URL;
+  if (ANALYTICS_URL && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+    const send = data => navigator.sendBeacon(ANALYTICS_URL, JSON.stringify(data));
     let active = 0, lastInput = Date.now();
     const flush = () => { if (active) send({ seconds: active }); active = 0; };
 
