@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter dashboard</title>
+<meta name="claude:search" content="A small dark dashboard with three live totals for a letter web page: email button clicks, page visits and active reading time. Press Refresh to load the latest numbers from Supabase. Also a stats page, analytics page or visitor counter.">
+<style>
+  :root { color-scheme:dark; }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; padding:32px 16px; background:#242424; color:#F5F5F5; font:16px/1.55 Arial,sans-serif; }
+  main { max-width:760px; margin:auto; }
+  header { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; margin-bottom:24px; }
+  h1 { margin:0; font-size:32px; line-height:1.1; }
+  button { min-height:44px; padding:0 24px; border:0; border-radius:22px; background:#1877F2; color:#FFF; font:bold 19px Arial,sans-serif; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:default; }
+  :focus-visible { outline:3px solid #F5F5F5; outline-offset:3px; }
+  dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:16px; margin:0; }
+  dl div { display:flex; flex-direction:column-reverse; justify-content:flex-end; padding:24px; background:#121212; border-radius:12px; }
+  dd { margin:0; font-size:44px; font-weight:bold; line-height:1.15; }
+  dt { color:#AAAAAA; }
+  p { margin:20px 0 0; color:#AAAAAA; }
+  a { color:#F5F5F5; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Letter dashboard</h1><button id="refresh" type="button">Refresh</button></header>
+  <dl>
+    <div><dt>Email button clicks</dt><dd id="clicks">–</dd></div>
+    <div><dt>Page visits</dt><dd id="visits">–</dd></div>
+    <div><dt>Total reading time</dt><dd id="time">–</dd></div>
+  </dl>
+  <p id="status" role="status">Loading…</p>
+  <p>Totals only, including your own visits. <a href="https://arnold-nava.github.io/personal-message-email/">Open the letter</a></p>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const QUERY = {
+    project_id: 'zoerojsuuhxsvunljpmt',
+    query: 'select clicks, visits, active_seconds from public.letter_totals',
+  };
+  // Supabase wraps the rows in a text notice, so pick out the one row we asked for.
+  const readRow = payload => {
+    if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch {} }
+    const text = typeof payload === 'string' ? payload : String(payload?.result ?? '');
+    const match = text.match(/\[\{"clicks":(\d+),"visits":(\d+),"active_seconds":(\d+)\}\]/);
+    if (!match) throw new Error('The totals row was not found.');
+    return match.slice(1).map(Number);
+  };
+  const duration = s => s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m`;
+
+  const load = async () => {
+    $('refresh').disabled = true;
+    $('status').textContent = 'Loading…';
+    try {
+      const mcp = await window.claude?.use('mcp');
+      if (!mcp) throw new Error('Open this page on claude.ai, signed in, with Supabase connected.');
+      const result = await mcp.callTool('Supabase', 'execute_sql', QUERY);
+      const [clicks, visits, seconds] = readRow(result.payload);
+      $('clicks').textContent = clicks.toLocaleString();
+      $('visits').textContent = visits.toLocaleString();
+      $('time').textContent = duration(seconds);
+      $('status').textContent = `Updated at ${new Date().toLocaleTimeString()}`;
+    } catch (error) {
+      $('status').textContent = `Couldn't load the totals. ${error?.message || ''}`;
+    }
+    $('refresh').disabled = false;
+  };
+  $('refresh').addEventListener('click', load);
+  load();
+}
+</script>
+</body>
+</html>
