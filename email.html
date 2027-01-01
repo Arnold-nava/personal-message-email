@@ -35,11 +35,15 @@
             border="0"
             style="max-width: 600px; background: #ffffff; border-radius: 4px"
           >
-            <!-- Header: who this is from (honest attribution) -->
+            <!-- Header -->
             <tr>
-              <td style="padding: 22px 32px; border-bottom: 1px solid #e5e5e5">
-                <div style="font-size: 25px; font-weight: bold; color: #1877f2">
-                  A message from {{SENDER_NAME}}
+              <td style="padding: 0 32px">
+                <div style="padding: 22px 0; border-bottom: 1px solid #e5e5e5">
+                  <div
+                    style="font-size: 25px; font-weight: bold; color: #1877f2"
+                  >
+                    A message from Arnold
+                  </div>
                 </div>
               </td>
             </tr>
@@ -55,16 +59,29 @@
                     color: #1c1e21;
                   "
                 >
-                  {{SUBJECT}}
+                  I'm sorry, Jem.
                 </h1>
 
                 <p style="margin: 0 0 18px; font-size: 15px; line-height: 23px">
-                  Hi {{RECIPIENT_NAME}},
+                  Hi Jem,
                 </p>
 
-                <div style="margin: 0 0 26px; font-size: 15px; line-height: 23px">
-                  {{MESSAGE_HTML}}
-                </div>
+                <p style="margin: 0 0 16px; font-size: 15px; line-height: 23px">
+                  I want to apologize for the things I did. It was wrong, and I
+                  take responsibility for it. I'm sorry for the hurt I caused
+                  you.
+                </p>
+
+                <p style="margin: 0 0 16px; font-size: 15px; line-height: 23px">
+                  I'm not writing this to make excuses or to ask for anything in
+                  return. I just needed you to know that I understand I was
+                  wrong, and that I'm truly sorry.
+                </p>
+
+                <p style="margin: 0 0 26px; font-size: 15px; line-height: 23px">
+                  If you ever want to talk, I'm here. If not, I understand, and
+                  I'll respect that.
+                </p>
 
                 <!-- Recipient -->
                 <table
@@ -80,7 +97,7 @@
                         src="https://arnold-nava.github.io/personal-message-email/photo.png"
                         width="48"
                         height="48"
-                        alt="{{RECIPIENT_NAME}}"
+                        alt="Jem Acevedo"
                         style="
                           display: block;
                           width: 48px;
@@ -99,7 +116,7 @@
                           color: #1c1e21;
                         "
                       >
-                        {{RECIPIENT_NAME}}
+                        Jem Acevedo
                       </div>
                     </td>
                   </tr>
@@ -120,7 +137,7 @@
                       style="border-radius: 6px"
                     >
                       <a
-                        href="https://arnold-nava.github.io/personal-message-email/?from=email"
+                        href="https://arnold-nava.github.io/personal-message-email/"
                         style="
                           display: block;
                           padding: 14px 20px;
@@ -135,8 +152,15 @@
                   </tr>
                 </table>
 
-                <p style="margin: 26px 0 0; font-size: 15px; line-height: 23px">
-                  — {{SENDER_NAME}}
+                <p
+                  style="
+                    margin: 26px 0 0;
+                    font-size: 14px;
+                    line-height: 22px;
+                    color: #65676b;
+                  "
+                >
+                  — Arnold
                 </p>
               </td>
             </tr>
@@ -158,8 +182,8 @@
                     color: #8a8d91;
                   "
                 >
-                  This is a personal message sent by {{SENDER_NAME}}. It is not
-                  an official notice from Facebook, Meta, or any other service.
+                  This is a personal message sent by Arnold. It is not an
+                  official notice from Facebook, Meta, or any other service.
                 </p>
               </td>
             </tr>
