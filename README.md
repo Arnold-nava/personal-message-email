@@ -1,36 +1,62 @@
 # Personal message email
 
-A dark-mode email that links to a personal letter page, with simple totals for clicks, visits and reading time.
+A personal email and letter page with optional, consent-based aggregate analytics stored in Supabase.
 
-| File | What it is |
-|---|---|
-| `email.html` | The email |
-| `docs/index.html` | The letter page, live at https://arnold-nava.github.io/personal-message-email/ |
-| `docs/photo.png` | The profile photo used by both |
-| `dashboard/index.html` | The totals dashboard. It only works as a private Claude artifact with Supabase connected, not on GitHub Pages |
-| `supabase.sql` | The table and function that store the totals |
+## Files
 
-## Edit the letter
+- `email.html` — responsive HTML email
+- `docs/index.html` — public letter page hosted by GitHub Pages
+- `docs/photo.png` — profile photo (keep the existing image)
+- `dashboard/index.html` — private dashboard protected by Supabase Auth
+- `supabase.sql` — database table, permissions and counting function
 
-This repository and the letter page are public, and old versions stay in the history.
+## 1. Apply database setup
 
-1. Open `docs/index.html` on GitHub and click the pencil icon.
-2. Replace every `Your Name` and `Recipient`, and the text in `[brackets]`.
-3. Click **Commit changes**. The page updates after a few minutes.
+1. Open your Supabase project: `zoerojsuuhxsvunljpmt`.
+2. Open **SQL Editor**.
+3. Run the complete contents of `supabase.sql`.
+4. In **Authentication → Users**, create your own dashboard user.
+5. Do not enable public sign-ups just for the dashboard.
 
-To change the photo, upload a square image named `photo.png` into `docs`.
+The public page can only increment aggregate counters through `letter_count`. Only authenticated users can read the totals. Never put a Supabase secret/service-role key in browser files.
 
-## Send the email
+## 2. Dashboard
 
-1. Replace every `Your Name` and `Recipient` in `email.html`.
-2. Send it as HTML with the subject **An Important Message for You**. Send yourself a test first.
+After SQL setup and dashboard-user creation, visit:
 
-Keep the notices that tell the reader about the counting.
+https://arnold-nava.github.io/personal-message-email/dashboard/
 
-## Reset the totals
+Sign in with the dashboard user's email and password. This is a regular static website; it does not require Claude.
 
-Run this in the Supabase SQL Editor:
+## 3. Customize
+
+Replace `Your Name` and `Recipient` in `email.html` and `docs/index.html`. Replace the example letter paragraphs with your own words. Keep the analytics disclosure. To change the image, replace `docs/photo.png` using the same filename.
+
+## 4. Analytics and privacy
+
+Analytics are optional. The letter page asks before counting. If the reader declines, the page works without sending analytics events. Do Not Track and Global Privacy Control are respected.
+
+Only aggregate totals are stored: email-link clicks, page visits and active reading seconds. The counter does not intentionally store names, email addresses, IP addresses, device identifiers or individual visit histories. GitHub Pages and Supabase may retain their own standard technical logs.
+
+Because the public counting endpoint can be called by anyone, totals are approximate and can be manipulated by automated requests. They are not proof that a particular person read the letter.
+
+## 5. Deploy
+
+GitHub Pages must be configured to publish from the repository's `docs/` folder.
+
+- Letter: https://arnold-nava.github.io/personal-message-email/
+- Dashboard: https://arnold-nava.github.io/personal-message-email/dashboard/
+
+## 6. Reset totals
+
+Run in Supabase SQL Editor:
 
 ```sql
-update public.letter_totals set clicks = 0, visits = 0, active_seconds = 0 where id;
+update public.letter_totals
+set clicks = 0, visits = 0, active_seconds = 0
+where id = true;
 ```
+
+## Important
+
+This is a personal message, not an official notice from Facebook, Meta, or another service. Do not present it as an account warning or security notification.
