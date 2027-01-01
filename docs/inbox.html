@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Inbox</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffe3ef;
+        --card: #ffffff;
+        --text: #4a2c38;
+        --muted: #a06c81;
+        --pink: #ec4899;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 24px 12px;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.6 Arial, sans-serif;
+      }
+      main {
+        max-width: 600px;
+        margin: auto;
+        padding: 28px 24px;
+        background: var(--card);
+        border-radius: 12px;
+        border-top: 4px solid var(--pink);
+      }
+      h1 { margin: 0 0 18px; font-size: 22px; }
+      input {
+        width: 100%;
+        min-height: 44px;
+        margin: 0 0 10px;
+        padding: 10px 14px;
+        border: 1px solid #f3b6d0;
+        border-radius: 8px;
+        background: #fff5f9;
+        color: var(--text);
+        font-size: 17px;
+      }
+      button {
+        min-height: 44px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--pink);
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .muted { color: var(--muted); font-size: 14px; }
+      .err { color: #ff6b6b; font-size: 14px; margin: 8px 0 0; }
+      .summary {
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        background: #fff5f9;
+        border: 1px solid #f3b6d0;
+        border-radius: 8px;
+      }
+      .item {
+        padding: 12px 0;
+        border-bottom: 1px solid #f3dde7;
+      }
+      .item .when { font-size: 13px; color: var(--muted); }
+      .item .kind { font-weight: bold; }
+      .note { margin: 6px 0 0; white-space: pre-wrap; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="gate">
+        <h1>Inbox</h1>
+        <p class="muted">Ilagay ang admin password mo.</p>
+        <form id="gate-form">
+          <input type="password" id="pw" autocomplete="off" autofocus aria-label="Admin password" />
+          <button type="submit">Buksan</button>
+          <p class="err" id="err" hidden>Mali ang password.</p>
+        </form>
+      </div>
+
+      <div id="view" hidden>
+        <h1>Inbox</h1>
+        <div class="summary" id="summary"></div>
+        <div id="list"></div>
+        <p class="muted" id="empty" hidden>Wala pang nabasa o note.</p>
+      </div>
+    </main>
+
+    <script>
+      var API = "https://zoerojsuuhxsvunljpmt.supabase.co/functions/v1/read-letter";
+
+      function fmt(ts) {
+        try {
+          return new Date(ts).toLocaleString("en-PH", { timeZone: "Asia/Manila" });
+        } catch (_) { return ts; }
+      }
+
+      document.getElementById("gate-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var err = document.getElementById("err");
+        var btn = this.querySelector("button");
+        err.hidden = true;
+        btn.disabled = true;
+        try {
+          var res = await fetch(API, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ action: "inbox", password: document.getElementById("pw").value }),
+          });
+          var data = await res.json();
+          if (res.ok && data.ok) {
+            render(data.events || []);
+            return;
+          }
+          err.textContent = "Mali ang password.";
+        } catch (_) {
+          err.textContent = "May problema sa koneksyon — subukan ulit.";
+        }
+        err.hidden = false;
+        btn.disabled = false;
+      });
+
+      function render(events) {
+        document.getElementById("gate").hidden = true;
+        document.getElementById("view").hidden = false;
+
+        var reads = events.filter(function (e) { return e.kind === "read"; });
+        var notes = events.filter(function (e) { return e.kind === "note"; });
+
+        var last = reads.length ? " · huli: " + fmt(reads[0].created_at) : "";
+        document.getElementById("summary").textContent =
+          "Nabasa: " + reads.length + " beses · Notes: " + notes.length + last;
+
+        var list = document.getElementById("list");
+        list.innerHTML = "";
+        if (!events.length) {
+          document.getElementById("empty").hidden = false;
+          return;
+        }
+        events.forEach(function (ev) {
+          var div = document.createElement("div");
+          div.className = "item";
+          var label = ev.kind === "note" ? "📝 Note" : "👀 Binasa";
+          div.innerHTML = '<div class="when">' + fmt(ev.created_at) + "</div>" +
+            '<div class="kind">' + label + "</div>";
+          if (ev.kind === "note" && ev.note) {
+            var p = document.createElement("p");
+            p.className = "note";
+            p.textContent = ev.note;
+            div.appendChild(p);
+          }
+          list.appendChild(div);
+        });
+      }
+    </script>
+  </body>
+</html>
