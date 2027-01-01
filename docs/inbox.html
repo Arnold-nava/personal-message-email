@@ -139,11 +139,14 @@
         var pw = null;
         try { pw = localStorage.getItem(KEY); } catch (_) {}
         if (!pw) return;
+        var gate = document.getElementById("gate");
+        gate.hidden = true; // hide the login form right away, no flash while we check
         try {
           var data = await openInbox(pw);
           if (data) { render(data.events || []); return; }
           try { localStorage.removeItem(KEY); } catch (_) {}
         } catch (_) {}
+        gate.hidden = false; // saved login no longer works — show the form again
       })();
 
       function render(events) {
