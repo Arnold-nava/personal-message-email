@@ -2,8 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Email Sender Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Personal Message Sender</title>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <style>
       * {
@@ -17,7 +17,7 @@
         font-family: Arial, sans-serif;
       }
       .container {
-        max-width: 950px;
+        max-width: 720px;
         margin: auto;
       }
       h1 {
@@ -45,13 +45,13 @@
         width: 100%;
         padding: 12px;
         background: #0d1117;
-        color: white;
+        color: #fff;
         border: 1px solid #30363d;
         border-radius: 7px;
         font: inherit;
       }
       textarea {
-        min-height: 130px;
+        min-height: 180px;
         resize: vertical;
       }
       button {
@@ -59,7 +59,7 @@
         border-radius: 7px;
         padding: 13px 20px;
         background: #238636;
-        color: white;
+        color: #fff;
         font-weight: bold;
         cursor: pointer;
         margin-top: 18px;
@@ -68,155 +68,156 @@
         opacity: 0.5;
         cursor: wait;
       }
-      .preview {
-        background: white;
-        color: #242424;
-        border-radius: 9px;
-        padding: 25px;
-        margin-top: 15px;
-        line-height: 1.6;
-      }
-      .preview button {
-        background: #1877f2;
-        margin-top: 8px;
-      }
       #status {
         margin-top: 15px;
         font-size: 14px;
       }
-      .warning {
-        color: #e3b341;
-      }
     </style>
   </head>
   <body>
-    <div class="container">
-      <h1>Email Sender</h1>
-      <p class="muted">Personal Message Email — Test Sender</p>
+    <main class="container">
+      <h1>Personal Message Sender</h1>
+      <p class="muted">
+        Write your message and send it using the responsive email template.
+      </p>
 
-      <div class="panel">
-        <h2>Message Details</h2>
-
-        <label>Recipient email</label>
-        <input id="recipient" type="email" value="arnoldnava995@gmail.com" />
-
-        <label>Recipient name</label>
-        <input id="recipientName" value="Arnold" />
-
-        <label>Subject</label>
-        <input id="subject" value="TEST PREVIEW — Notification Email" />
-
-        <label>Email message</label>
-        <textarea id="message">
-Hi Arnold,
-
-This is a test preview of the notification email layout for the personal-message project.
-
-This message is not from Facebook or Meta, and no account action has been taken.</textarea
-        >
-
-        <label>Preview button URL</label>
+      <section class="panel">
+        <label for="recipient">Recipient email</label>
         <input
-          id="previewUrl"
-          value="https://arnold-nava.github.io/personal-message-email/"
+          id="recipient"
+          type="email"
+          placeholder="recipient@example.com"
+          required
         />
 
-        <p class="muted warning">
-          Test mode: this dashboard sends a clearly identified test email.
-        </p>
+        <label for="recipientName">Recipient name</label>
+        <input id="recipientName" placeholder="Recipient name" />
 
-        <button id="sendButton" onclick="sendEmail()">Send Test Email</button>
+        <label for="subject">Subject / heading</label>
+        <input id="subject" placeholder="Your subject" />
 
+        <label for="message">Message</label>
+        <textarea
+          id="message"
+          placeholder="Write your message here..."
+        ></textarea>
+
+        <label for="previewUrl">Button link (optional)</label>
+        <input id="previewUrl" type="url" placeholder="https://example.com" />
+
+        <button id="sendButton" type="button" onclick="sendEmail()">
+          Send Email
+        </button>
         <div id="status" role="status"></div>
-      </div>
-
-      <div class="panel">
-        <h2>Email Preview</h2>
-        <div class="preview">
-          <h2>Notification Email Preview</h2>
-          <p id="previewGreeting">Hi Arnold,</p>
-          <p id="previewMessage"></p>
-          <a id="previewLink" href="#" target="_blank">
-            <button type="button">Open Preview</button>
-          </a>
-          <hr />
-          <small>
-            TEST PREVIEW — Not an official Facebook or Meta communication.
-          </small>
-        </div>
-      </div>
-    </div>
+      </section>
+    </main>
 
     <script>
-      // Add your EmailJS credentials here.
       const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
       const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
       const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
 
-      emailjs.init({
-        publicKey: EMAILJS_PUBLIC_KEY,
-      });
+      const TEMPLATE_URL = new URL("./email.html", window.location.href).href;
+
+      emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
       const $ = (id) => document.getElementById(id);
 
-      function updatePreview() {
-        $("previewGreeting").textContent =
-          "Hi " + $("recipientName").value + ",";
+      const escapeHtml = (value) =>
+        String(value).replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[char],
+        );
 
-        $("previewMessage").textContent = $("message").value;
+      function safeLink(value) {
+        if (!value.trim()) return "";
 
-        $("previewLink").href = $("previewUrl").value;
+        const url = new URL(value);
+
+        if (url.protocol !== "https:" && url.protocol !== "http:") {
+          throw new Error("Use a valid http or https link.");
+        }
+
+        return escapeHtml(url.href);
       }
-
-      ["recipientName", "message", "previewUrl"].forEach((id) => {
-        $(id).addEventListener("input", updatePreview);
-      });
-
-      updatePreview();
 
       async function sendEmail() {
         const button = $("sendButton");
         const status = $("status");
 
         const recipient = $("recipient").value.trim();
+        const name = $("recipientName").value.trim();
+        const subject = $("subject").value.trim();
+        const message = $("message").value;
 
-        if (!recipient || !recipient.includes("@")) {
+        if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
           status.textContent = "Enter a valid recipient email.";
           return;
         }
 
+        if (!subject || !message.trim()) {
+          status.textContent = "Enter a subject and message.";
+          return;
+        }
+
         if (
-          EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY" ||
-          EMAILJS_SERVICE_ID === "YOUR_SERVICE_ID" ||
-          EMAILJS_TEMPLATE_ID === "YOUR_TEMPLATE_ID"
+          [EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID].some(
+            (v) => v.startsWith("YOUR_"),
+          )
         ) {
-          status.textContent = "Configure your EmailJS credentials first.";
+          status.textContent =
+            "Add your EmailJS credentials in this file first.";
           return;
         }
 
         button.disabled = true;
         button.textContent = "Sending...";
-        status.textContent = "Sending test email...";
+        status.textContent = "Sending...";
 
         try {
+          const response = await fetch(TEMPLATE_URL, { cache: "no-store" });
+
+          if (!response.ok) {
+            throw new Error("Could not load email.html.");
+          }
+
+          let html = await response.text();
+
+          const replacements = {
+            "{{SUBJECT}}": escapeHtml(subject),
+            "{{RECIPIENT_NAME}}": escapeHtml(name || "there"),
+            "{{MESSAGE_HTML}}": escapeHtml(message).replace(/\r?\n/g, "<br>"),
+            "{{BUTTON_URL}}": safeLink($("previewUrl").value),
+          };
+
+          for (const [token, value] of Object.entries(replacements)) {
+            html = html.split(token).join(value);
+          }
+
           await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
             to_email: recipient,
-            to_name: $("recipientName").value,
-            subject: $("subject").value,
-            message: $("message").value,
-            preview_url: $("previewUrl").value,
+            to_name: name || "there",
+            subject,
+            html_content: html,
           });
 
-          status.textContent = "✓ Test email sent successfully.";
+          status.textContent = "Email sent successfully.";
           status.style.color = "#3fb950";
         } catch (error) {
           console.error(error);
           status.textContent =
-            "✕ Failed to send. Check your EmailJS configuration.";
+            error.message || "Failed to send. Check your EmailJS setup.";
           status.style.color = "#f85149";
         } finally {
           button.disabled = false;
-          button.textContent = "Send Test Email";
+          button.textContent = "Send Email";
         }
       }
     </script>
