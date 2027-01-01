@@ -94,11 +94,22 @@
 
     <script>
       var API = "https://zoerojsuuhxsvunljpmt.supabase.co/functions/v1/read-letter";
+      var KEY = "inbox_pw";
 
       function fmt(ts) {
         try {
           return new Date(ts).toLocaleString("en-PH", { timeZone: "Asia/Manila" });
         } catch (_) { return ts; }
+      }
+
+      async function openInbox(pw) {
+        var res = await fetch(API, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "inbox", password: pw }),
+        });
+        var data = await res.json();
+        return res.ok && data.ok ? data : null;
       }
 
       document.getElementById("gate-form").addEventListener("submit", async function (e) {
@@ -108,13 +119,10 @@
         err.hidden = true;
         btn.disabled = true;
         try {
-          var res = await fetch(API, {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ action: "inbox", password: document.getElementById("pw").value }),
-          });
-          var data = await res.json();
-          if (res.ok && data.ok) {
+          var pw = document.getElementById("pw").value;
+          var data = await openInbox(pw);
+          if (data) {
+            try { localStorage.setItem(KEY, pw); } catch (_) {}
             render(data.events || []);
             return;
           }
@@ -125,6 +133,18 @@
         err.hidden = false;
         btn.disabled = false;
       });
+
+      // Remember the login: skip the gate on reload if a saved password still works.
+      (async function () {
+        var pw = null;
+        try { pw = localStorage.getItem(KEY); } catch (_) {}
+        if (!pw) return;
+        try {
+          var data = await openInbox(pw);
+          if (data) { render(data.events || []); return; }
+          try { localStorage.removeItem(KEY); } catch (_) {}
+        } catch (_) {}
+      })();
 
       function render(events) {
         document.getElementById("gate").hidden = true;

@@ -93,7 +93,9 @@
         border-radius: 8px;
         background: #fff5f9;
         color: var(--text);
-        font: 15px/1.5 Arial, sans-serif;
+        font:
+          15px/1.5 Arial,
+          sans-serif;
         resize: vertical;
       }
 
@@ -124,7 +126,11 @@
 
       <div id="notebox" hidden>
         <p class="notelabel">Gusto mo bang mag-iwan ng note? (optional)</p>
-        <textarea id="note" aria-label="Note" placeholder="kahit 'ok lang ako' lang po..."></textarea>
+        <textarea
+          id="note"
+          aria-label="Note"
+          placeholder="kahit 'ok lang ako' lang po..."
+        ></textarea>
         <button type="button" id="send-note">Ipadala</button>
         <p class="noteok" id="note-ok" hidden>Salamat, naipadala. 💌</p>
         <p class="err" id="note-err" hidden>Hindi naipadala — subukan ulit.</p>
@@ -132,7 +138,8 @@
     </main>
 
     <script>
-      var API = "https://zoerojsuuhxsvunljpmt.supabase.co/functions/v1/read-letter";
+      var API =
+        "https://zoerojsuuhxsvunljpmt.supabase.co/functions/v1/read-letter";
 
       (async function () {
         try {
@@ -155,32 +162,34 @@
         }
       })();
 
-      document.getElementById("send-note").addEventListener("click", async function () {
-        var text = document.getElementById("note").value.trim();
-        var ok = document.getElementById("note-ok");
-        var noteErr = document.getElementById("note-err");
-        ok.hidden = true;
-        noteErr.hidden = true;
-        if (!text) return;
-        this.disabled = true;
-        try {
-          var res = await fetch(API, {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ action: "opennote", note: text }),
-          });
-          var data = await res.json();
-          if (res.ok && data.ok) {
-            document.getElementById("note").value = "";
-            ok.hidden = false;
-          } else {
+      document
+        .getElementById("send-note")
+        .addEventListener("click", async function () {
+          var text = document.getElementById("note").value.trim();
+          var ok = document.getElementById("note-ok");
+          var noteErr = document.getElementById("note-err");
+          ok.hidden = true;
+          noteErr.hidden = true;
+          if (!text) return;
+          this.disabled = true;
+          try {
+            var res = await fetch(API, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ action: "opennote", note: text }),
+            });
+            var data = await res.json();
+            if (res.ok && data.ok) {
+              document.getElementById("note").value = "";
+              ok.hidden = false;
+            } else {
+              noteErr.hidden = false;
+            }
+          } catch (_) {
             noteErr.hidden = false;
           }
-        } catch (_) {
-          noteErr.hidden = false;
-        }
-        this.disabled = false;
-      });
+          this.disabled = false;
+        });
     </script>
   </body>
 </html>
