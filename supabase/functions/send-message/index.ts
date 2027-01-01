@@ -41,7 +41,6 @@ Deno.serve(async (req: Request) => {
 
   const to = clean(body.to);
   const subject = clean(body.subject);
-  const fromName = clean(body.fromName);
   const html = String(body.html ?? "");
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
@@ -56,7 +55,8 @@ Deno.serve(async (req: Request) => {
   const fromAddress = Deno.env.get("EMAIL_FROM") || smtpUser;
   if (!smtpUser || !pass) return json({ error: "SMTP is not configured." }, 500);
 
-  const from = fromName ? `${fromName} <${fromAddress}>` : fromAddress;
+  // Real sender name shown in the recipient's inbox.
+  const from = `Arnold <${fromAddress}>`;
 
   const mailer = nodemailer.createTransport({
     host: Deno.env.get("SMTP_HOST") || "smtp.gmail.com",

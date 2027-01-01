@@ -41,6 +41,7 @@ button.secondary{background:#333;border:1px solid #555}button:disabled{opacity:.
 <p>I'm not writing this to make excuses or to ask for anything in return. I just needed you to know that I understand I was wrong, and that I'm truly sorry.</p>
 <p>If you ever want to talk, I'm here. If not, I understand, and I'll respect that.</p>
 </div>
+<label for="msg-subject">Subject (inbox subject line)</label><input id="msg-subject" value="I'm sorry, Jem.">
 <label for="to-email">Recipient email</label><input id="to-email" type="email" placeholder="you@example.com to test, then Jem's email" required>
 <div class="actions"><button id="send-now" type="button">Send now</button></div>
 <p id="send-status" role="status"></p>
@@ -102,7 +103,7 @@ async function sendMessage(){
  try{
   const res=await fetch(SUPABASE_URL+'/functions/v1/send-message',{method:'POST',
    headers:{'Content-Type':'application/json',apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token},
-   body:JSON.stringify({to,subject:SUBJECT,html:EMAIL_HTML})});
+   body:JSON.stringify({to,subject:($('msg-subject').value.trim()||SUBJECT),html:EMAIL_HTML})});
   const d=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(d.error||'Send failed.');
   st.textContent='Sent to '+to;st.style.color='#3fb950';
