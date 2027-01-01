@@ -99,42 +99,77 @@
       [hidden] {
         display: none !important;
       }
+
+      .gate {
+        text-align: center;
+      }
+
+      .gate input {
+        width: 100%;
+        min-height: 44px;
+        margin: 16px 0 6px;
+        padding: 10px 14px;
+        border: 1px solid #555;
+        border-radius: 8px;
+        background: #1c1c1c;
+        color: var(--text);
+        font-size: 17px;
+      }
+
+      .hint {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .err {
+        margin: 8px 0 0;
+        color: #ff6b6b;
+        font-size: 14px;
+      }
     </style>
   </head>
 
   <body>
     <main>
-      <!-- APOLOGY LETTER: NO PROFILE PHOTO OR AVATAR -->
+      <div class="gate" id="gate">
+        <h1>An apology, for you.</h1>
+        <p class="hint">Enter the password to read this.</p>
+        <form id="gate-form">
+          <input
+            type="password"
+            id="pw"
+            autocomplete="off"
+            autofocus
+            aria-label="Password"
+          />
+          <p class="hint">hint: your birthday po (e.g. April26)</p>
+          <button type="submit">Unlock</button>
+          <p class="err" id="err" hidden>That's not it — try again.</p>
+        </form>
+      </div>
 
-      <h1>I'm sorry.</h1>
+      <div id="letter" hidden>
+        <!-- APOLOGY LETTER: NO PROFILE PHOTO OR AVATAR -->
 
-      <p>Dear Jem,</p>
+      <p>Hello JemJem, kamusta na ikaw? okay lang ikaw? may sinasabi po sila? napagalitan ikaw? sorry talaga sa nagawa ko, nag aalala tuloy ako sayo, sana hindi na ikaw pinagalitan </p>
 
-      <p>
-        I want to apologize for the things I did. It was wrong, and I take
-        responsibility for it.
-      </p>
+      <p>First of all gusto ko lang po na mag sorry sa lahat ng nagawa ko sayo, sa kakulitan ko, sa katigasan ng ulo ko sorry, pasensya na din kung puro nalang ako sorry sayo tapos wala man akong binabago kahit minsan ng ppromise pa ako, andami dami ko nang nagawa na kasalanan sayo 😓 sorry talaga, i know na hindi na mababalik ng kaka sorry ko yung mga yon, pero i really mean it po, and now, i will promise you na hinding hindi na talaga mauulit ang mga yon, pangako ko yan, sorry talaga, kasalanan ko din pasensya na JemJem, pero ayun po yung pinopromise ko, hinding hindi na mauulit yung mga ganon, sorry </p>
 
-      <p>
-        I understand it hurt you, and you didn't deserve that. I'm not going to
-        make excuses for it.
-      </p>
-
-      <p>
-        Since then I've been trying to be better, because I don't want to
-        repeat it.
-      </p>
-
-      <p>
-        You don't owe me a reply or forgiveness. If you ever want to talk, I'll
-        listen. If you don't, I'll respect that.
-      </p>
-
-      <p>
-        Sincerely,<br />
-        Arnold
-      </p>
-
+      <p>pero sana po di na ikaw talaga pinagalitan kasi nag aalala ako, hindi ko alam kung anong nangyari sayo, na g-guilty ako ng sobra, sorry talaga JemJem, sana okay lang kayo jan, sorry</p>
+      </div>
     </main>
+
+    <script>
+      document.getElementById("gate-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var ok = document.getElementById("pw").value.trim().toLowerCase() === "april02";
+        document.getElementById("err").hidden = ok;
+        if (ok) {
+          document.getElementById("gate").hidden = true;
+          document.getElementById("letter").hidden = false;
+        }
+      });
+    </script>
   </body>
 </html>
