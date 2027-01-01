@@ -36,19 +36,29 @@
   <p>Sincerely,<br>Your Name</p>
   <!-- ===== END OF LETTER ===== -->
 
-  <footer id="notice" hidden>This page counts visits and active reading time, and the email button counts clicks. Your Name can see those totals. No cookies, IP addresses or device details are saved. Nothing is counted if your browser sends a Do Not Track or Global Privacy Control signal.</footer>
+  <footer>This page counts visits and active reading time, and the email button counts clicks. Your Name can see those totals. No cookies are used, and no IP addresses or device details are saved with the totals. The hosting services (GitHub and Supabase) may keep their own standard technical logs. Nothing is counted if your browser sends a Do Not Track or Global Privacy Control signal.</footer>
 </main>
 <script>
-  // GitHub Pages cannot store counts, so analytics is off. With server.js, set this to '/event',
-  // link the email button to /read, and tell the reader in the email that clicks are counted.
-  const ANALYTICS_URL = '';
-  document.getElementById('notice').hidden = !ANALYTICS_URL;
-  if (ANALYTICS_URL && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
-    const send = data => navigator.sendBeacon(ANALYTICS_URL, JSON.stringify(data));
-    let active = 0, lastInput = Date.now();
-    const flush = () => { if (active) send({ seconds: active }); active = 0; };
+  // Public key: it can only add to the totals, not read them.
+  const COUNT_URL = 'https://zoerojsuuhxsvunljpmt.supabase.co/rest/v1/rpc/letter_count';
+  const PUBLIC_KEY = 'sb_publishable_FzJufD65p05RpPbax6UyuA_5v5jkDy7';
 
-    send({ visit: true });
+  const fromEmail = new URLSearchParams(location.search).get('from') === 'email';
+  // Drop ?from=email so a reload is not counted as another click.
+  if (fromEmail) history.replaceState(null, '', location.pathname);
+
+  if (!navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+    const send = (kind, seconds) => fetch(COUNT_URL, {
+      method: 'POST',
+      keepalive: true, // lets the last count finish while the page closes
+      headers: { apikey: PUBLIC_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, seconds }),
+    }).catch(() => {}); // the letter must work even if counting fails
+    let active = 0, lastInput = Date.now();
+    const flush = () => { if (active) send('time', active); active = 0; };
+
+    if (fromEmail) send('click');
+    send('visit');
     for (const type of ['scroll', 'pointermove', 'pointerdown', 'keydown'])
       addEventListener(type, () => { lastInput = Date.now(); }, { passive: true });
     // Active = tab visible and some input in the last minute, so an abandoned tab stops counting.
