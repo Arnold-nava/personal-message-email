@@ -3,19 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <meta name="robots" content="noindex,nofollow" />
 
     <title>A Personal Message</title>
 
     <style>
       :root {
-        color-scheme: dark;
-        --bg: #242424;
-        --card: #121212;
-        --text: #f5f5f5;
-        --muted: #aaaaaa;
-        --blue: #1877f2;
+        color-scheme: light;
+        --bg: #ffe3ef;
+        --card: #ffffff;
+        --text: #4a2c38;
+        --muted: #a06c81;
+        --blue: #ec4899;
       }
 
       * {
@@ -92,7 +92,7 @@
       }
 
       button:focus-visible {
-        outline: 3px solid white;
+        outline: 3px solid var(--text);
         outline-offset: 3px;
       }
 
@@ -104,16 +104,34 @@
         text-align: center;
       }
 
+      .pw-wrap {
+        position: relative;
+        margin: 16px 0 6px;
+      }
+
       .gate input {
         width: 100%;
         min-height: 44px;
-        margin: 16px 0 6px;
-        padding: 10px 14px;
-        border: 1px solid #555;
+        padding: 10px 70px 10px 14px;
+        border: 1px solid #f3b6d0;
         border-radius: 8px;
-        background: #1c1c1c;
+        background: #fff5f9;
         color: var(--text);
         font-size: 17px;
+      }
+
+      .toggle {
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        transform: translateY(-50%);
+        min-height: 34px;
+        padding: 6px 12px;
+        background: #fce1ed;
+        border: 1px solid #f3b6d0;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: normal;
       }
 
       .hint {
@@ -136,14 +154,20 @@
         <h1>An apology, for you.</h1>
         <p class="hint">Enter the password to read this.</p>
         <form id="gate-form">
-          <input
-            type="password"
-            id="pw"
-            autocomplete="off"
-            autofocus
-            aria-label="Password"
-          />
-          <p class="hint">hint: your birthday po (e.g. April26)</p>
+          <div class="pw-wrap">
+            <input
+              type="password"
+              id="pw"
+              autocomplete="off"
+              autofocus
+              aria-label="Password"
+            />
+            <button type="button" id="toggle" class="toggle" aria-label="Show password">Show</button>
+          </div>
+          <p class="hint">
+            hint: your birthday po 🎂 — buwan + araw, walang space (hal. kung
+            April 26, i-type mo <b>April26</b>)
+          </p>
           <button type="submit">Unlock</button>
           <p class="err" id="err" hidden>That's not it — try again.</p>
         </form>
@@ -161,6 +185,13 @@
     </main>
 
     <script>
+      document.getElementById("toggle").addEventListener("click", function () {
+        var pw = document.getElementById("pw");
+        var show = pw.type === "password";
+        pw.type = show ? "text" : "password";
+        this.textContent = show ? "Hide" : "Show";
+      });
+
       document.getElementById("gate-form").addEventListener("submit", function (e) {
         e.preventDefault();
         var ok = document.getElementById("pw").value.trim().toLowerCase() === "april02";
