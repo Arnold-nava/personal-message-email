@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex,nofollow" />
+
+    <title>A Personal Message</title>
+
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffe3ef;
+        --card: #ffffff;
+        --text: #4a2c38;
+        --muted: #a06c81;
+        --blue: #ec4899;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px 12px;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          17px/1.65 Arial,
+          sans-serif;
+      }
+
+      main {
+        max-width: 600px;
+        margin: auto;
+        padding: 32px 24px;
+        background: var(--card);
+        border-radius: 12px;
+        border-top: 4px solid var(--blue);
+      }
+
+      button {
+        min-height: 44px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--blue);
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 3px solid var(--text);
+        outline-offset: 3px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .notice {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .err {
+        margin: 8px 0 0;
+        color: #ff6b6b;
+        font-size: 14px;
+      }
+
+      #notebox {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid #f3b6d0;
+      }
+
+      #notebox .notelabel {
+        margin: 0 0 10px;
+        font-size: 15px;
+        color: var(--text);
+      }
+
+      #notebox textarea {
+        width: 100%;
+        min-height: 90px;
+        padding: 10px 14px;
+        border: 1px solid #f3b6d0;
+        border-radius: 8px;
+        background: #fff5f9;
+        color: var(--text);
+        font: 15px/1.5 Arial, sans-serif;
+        resize: vertical;
+      }
+
+      #notebox button {
+        margin-top: 10px;
+      }
+
+      .noteok {
+        margin: 10px 0 0;
+        color: #1a9e57;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <p class="notice" id="notice" hidden>
+        Paalala po: malalaman ng nagpadala kapag nabuksan at nabasa mo 'to.
+      </p>
+
+      <!-- The letter is not in this page. It lives server-side and is fetched
+           on load (no password). -->
+      <div id="letter" hidden></div>
+      <p class="err" id="load-err" hidden>
+        May problema sa koneksyon — i-refresh po ang page.
+      </p>
+
+      <div id="notebox" hidden>
+        <p class="notelabel">Gusto mo bang mag-iwan ng note? (optional)</p>
+        <textarea id="note" aria-label="Note" placeholder="kahit 'ok lang ako' lang po..."></textarea>
+        <button type="button" id="send-note">Ipadala</button>
+        <p class="noteok" id="note-ok" hidden>Salamat, naipadala. 💌</p>
+        <p class="err" id="note-err" hidden>Hindi naipadala — subukan ulit.</p>
+      </div>
+    </main>
+
+    <script>
+      var API = "https://zoerojsuuhxsvunljpmt.supabase.co/functions/v1/read-letter";
+
+      (async function () {
+        try {
+          var res = await fetch(API, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ action: "open" }),
+          });
+          var data = await res.json();
+          if (res.ok && data.ok) {
+            document.getElementById("letter").innerHTML = data.body;
+            document.getElementById("letter").hidden = false;
+            document.getElementById("notice").hidden = false;
+            document.getElementById("notebox").hidden = false;
+            return;
+          }
+          document.getElementById("load-err").hidden = false;
+        } catch (_) {
+          document.getElementById("load-err").hidden = false;
+        }
+      })();
+
+      document.getElementById("send-note").addEventListener("click", async function () {
+        var text = document.getElementById("note").value.trim();
+        var ok = document.getElementById("note-ok");
+        var noteErr = document.getElementById("note-err");
+        ok.hidden = true;
+        noteErr.hidden = true;
+        if (!text) return;
+        this.disabled = true;
+        try {
+          var res = await fetch(API, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ action: "opennote", note: text }),
+          });
+          var data = await res.json();
+          if (res.ok && data.ok) {
+            document.getElementById("note").value = "";
+            ok.hidden = false;
+          } else {
+            noteErr.hidden = false;
+          }
+        } catch (_) {
+          noteErr.hidden = false;
+        }
+        this.disabled = false;
+      });
+    </script>
+  </body>
+</html>
