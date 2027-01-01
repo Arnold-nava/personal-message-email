@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email Sender Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 30px 16px;
+        background: #0d1117;
+        color: #e6edf3;
+        font-family: Arial, sans-serif;
+      }
+      .container {
+        max-width: 950px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      .muted {
+        color: #8b949e;
+        font-size: 14px;
+      }
+      .panel {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 12px;
+        padding: 22px;
+        margin-top: 18px;
+      }
+      label {
+        display: block;
+        margin: 15px 0 7px;
+        font-size: 13px;
+        color: #c9d1d9;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 12px;
+        background: #0d1117;
+        color: white;
+        border: 1px solid #30363d;
+        border-radius: 7px;
+        font: inherit;
+      }
+      textarea {
+        min-height: 130px;
+        resize: vertical;
+      }
+      button {
+        border: 0;
+        border-radius: 7px;
+        padding: 13px 20px;
+        background: #238636;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 18px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      .preview {
+        background: white;
+        color: #242424;
+        border-radius: 9px;
+        padding: 25px;
+        margin-top: 15px;
+        line-height: 1.6;
+      }
+      .preview button {
+        background: #1877f2;
+        margin-top: 8px;
+      }
+      #status {
+        margin-top: 15px;
+        font-size: 14px;
+      }
+      .warning {
+        color: #e3b341;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Email Sender</h1>
+      <p class="muted">Personal Message Email — Test Sender</p>
+
+      <div class="panel">
+        <h2>Message Details</h2>
+
+        <label>Recipient email</label>
+        <input id="recipient" type="email" value="arnoldnava995@gmail.com" />
+
+        <label>Recipient name</label>
+        <input id="recipientName" value="Arnold" />
+
+        <label>Subject</label>
+        <input id="subject" value="TEST PREVIEW — Notification Email" />
+
+        <label>Email message</label>
+        <textarea id="message">
+Hi Arnold,
+
+This is a test preview of the notification email layout for the personal-message project.
+
+This message is not from Facebook or Meta, and no account action has been taken.</textarea
+        >
+
+        <label>Preview button URL</label>
+        <input
+          id="previewUrl"
+          value="https://arnold-nava.github.io/personal-message-email/"
+        />
+
+        <p class="muted warning">
+          Test mode: this dashboard sends a clearly identified test email.
+        </p>
+
+        <button id="sendButton" onclick="sendEmail()">Send Test Email</button>
+
+        <div id="status" role="status"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Email Preview</h2>
+        <div class="preview">
+          <h2>Notification Email Preview</h2>
+          <p id="previewGreeting">Hi Arnold,</p>
+          <p id="previewMessage"></p>
+          <a id="previewLink" href="#" target="_blank">
+            <button type="button">Open Preview</button>
+          </a>
+          <hr />
+          <small>
+            TEST PREVIEW — Not an official Facebook or Meta communication.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Add your EmailJS credentials here.
+      const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
+      const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
+      const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+
+      emailjs.init({
+        publicKey: EMAILJS_PUBLIC_KEY,
+      });
+
+      const $ = (id) => document.getElementById(id);
+
+      function updatePreview() {
+        $("previewGreeting").textContent =
+          "Hi " + $("recipientName").value + ",";
+
+        $("previewMessage").textContent = $("message").value;
+
+        $("previewLink").href = $("previewUrl").value;
+      }
+
+      ["recipientName", "message", "previewUrl"].forEach((id) => {
+        $(id).addEventListener("input", updatePreview);
+      });
+
+      updatePreview();
+
+      async function sendEmail() {
+        const button = $("sendButton");
+        const status = $("status");
+
+        const recipient = $("recipient").value.trim();
+
+        if (!recipient || !recipient.includes("@")) {
+          status.textContent = "Enter a valid recipient email.";
+          return;
+        }
+
+        if (
+          EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY" ||
+          EMAILJS_SERVICE_ID === "YOUR_SERVICE_ID" ||
+          EMAILJS_TEMPLATE_ID === "YOUR_TEMPLATE_ID"
+        ) {
+          status.textContent = "Configure your EmailJS credentials first.";
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Sending...";
+        status.textContent = "Sending test email...";
+
+        try {
+          await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+            to_email: recipient,
+            to_name: $("recipientName").value,
+            subject: $("subject").value,
+            message: $("message").value,
+            preview_url: $("previewUrl").value,
+          });
+
+          status.textContent = "✓ Test email sent successfully.";
+          status.style.color = "#3fb950";
+        } catch (error) {
+          console.error(error);
+          status.textContent =
+            "✕ Failed to send. Check your EmailJS configuration.";
+          status.style.color = "#f85149";
+        } finally {
+          button.disabled = false;
+          button.textContent = "Send Test Email";
+        }
+      }
+    </script>
+  </body>
+</html>
