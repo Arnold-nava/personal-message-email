@@ -108,21 +108,21 @@
 
       <h1>I'm sorry.</h1>
 
-      <p>Dear Recipient,</p>
+      <p>Dear Jem,</p>
 
       <p>
-        I want to apologize for [say exactly what you did]. It was wrong, and I
-        take responsibility for it.
+        I want to apologize for the things I did. It was wrong, and I take
+        responsibility for it.
       </p>
 
       <p>
-        I understand that it left you feeling [how it affected you]. You didn't
-        deserve that, and I'm not going to make excuses for it.
+        I understand it hurt you, and you didn't deserve that. I'm not going to
+        make excuses for it.
       </p>
 
       <p>
-        Since then, I have [what you have done or changed], because I don't want
-        to repeat it.
+        Since then I've been trying to be better, because I don't want to
+        repeat it.
       </p>
 
       <p>
@@ -132,169 +132,9 @@
 
       <p>
         Sincerely,<br />
-        Your Name
+        Arnold
       </p>
 
-      <section class="consent" id="consent" aria-labelledby="consent-title">
-        <strong id="consent-title">Optional anonymous analytics</strong>
-
-        <p>
-          This page can count total email-button clicks, visits and active
-          reading time. These totals are visible to the page owner. No name,
-          email address, IP address, device ID or cookie is collected by this
-          counter. Analytics are off unless you choose to allow them. Hosting
-          providers may keep their own technical logs.
-        </p>
-
-        <div class="actions">
-          <button id="accept" type="button">Allow analytics</button>
-          <button id="decline" class="secondary" type="button">
-            Continue without analytics
-          </button>
-        </div>
-
-        <p id="consent-status" role="status" aria-live="polite" hidden></p>
-      </section>
-
-      <footer>
-        Analytics are optional. Your choice is stored in this browser so the
-        question is not shown on every visit. Do Not Track and Global Privacy
-        Control signals are always respected.
-
-        <button id="change-choice" class="secondary" type="button">
-          Change analytics choice
-        </button>
-      </footer>
     </main>
-
-    <script>
-      (() => {
-        const COUNT_URL =
-          "https://zoerojsuuhxsvunljpmt.supabase.co/rest/v1/rpc/letter_count";
-
-        const PUBLIC_KEY = "sb_publishable_FzJufD65p05RpPbax6UyuA_5v5jkDy7";
-
-        const CONSENT_KEY = "letter-analytics-consent-v1";
-
-        const box = document.getElementById("consent");
-
-        const fromEmail =
-          new URLSearchParams(location.search).get("from") === "email";
-
-        const optedOut =
-          navigator.globalPrivacyControl === true ||
-          navigator.doNotTrack === "1";
-
-        const send = (kind, seconds = 0) =>
-          fetch(COUNT_URL, {
-            method: "POST",
-            keepalive: true,
-            headers: {
-              apikey: PUBLIC_KEY,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ kind, seconds }),
-          }).catch(() => {});
-
-        let active = 0;
-        let lastInput = Date.now();
-        let timer = null;
-
-        const flush = () => {
-          if (active > 0) send("time", active);
-          active = 0;
-        };
-
-        const start = () => {
-          if (fromEmail) send("click");
-          send("visit");
-
-          const activity = () => {
-            lastInput = Date.now();
-          };
-
-          for (const event of [
-            "scroll",
-            "pointermove",
-            "pointerdown",
-            "keydown",
-            "touchstart",
-          ]) {
-            addEventListener(event, activity, { passive: true });
-          }
-
-          timer = setInterval(() => {
-            if (!document.hidden && Date.now() - lastInput < 60000) {
-              active++;
-            }
-
-            if (active >= 30) flush();
-          }, 1000);
-
-          document.addEventListener("visibilitychange", () => {
-            if (document.hidden) {
-              flush();
-            } else {
-              lastInput = Date.now();
-            }
-          });
-
-          addEventListener("pagehide", flush);
-        };
-
-        const choose = (allowed) => {
-          try {
-            localStorage.setItem(CONSENT_KEY, allowed ? "allowed" : "denied");
-          } catch {}
-
-          box.hidden = true;
-          history.replaceState(null, "", location.pathname);
-
-          if (allowed && !optedOut) start();
-        };
-
-        document
-          .getElementById("accept")
-          .addEventListener("click", () => choose(true));
-
-        document
-          .getElementById("decline")
-          .addEventListener("click", () => choose(false));
-
-        document
-          .getElementById("change-choice")
-          .addEventListener("click", () => {
-            if (timer) {
-              clearInterval(timer);
-              timer = null;
-              flush();
-            }
-
-            try {
-              localStorage.removeItem(CONSENT_KEY);
-            } catch {}
-
-            box.hidden = false;
-          });
-
-        let choice = null;
-
-        try {
-          choice = localStorage.getItem(CONSENT_KEY);
-        } catch {}
-
-        if (optedOut) {
-          box.hidden = true;
-          history.replaceState(null, "", location.pathname);
-        } else if (choice === "allowed") {
-          box.hidden = true;
-          start();
-          history.replaceState(null, "", location.pathname);
-        } else if (choice === "denied") {
-          box.hidden = true;
-          history.replaceState(null, "", location.pathname);
-        }
-      })();
-    </script>
   </body>
 </html>

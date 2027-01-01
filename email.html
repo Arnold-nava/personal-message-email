@@ -3,160 +3,164 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="supported-color-schemes" content="light dark" />
-    <title>{{SUBJECT}}</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-      }
-      body {
-        margin: 0;
-        padding: 0;
-        background: #f2f4f7;
-        color: #24292f;
-        font-family: Arial, Helvetica, sans-serif;
-      }
-      .outer {
-        width: 100%;
-        background: #f2f4f7;
-        padding: 32px 12px;
-      }
-      .card {
-        width: 100%;
-        max-width: 600px;
-        margin: 0 auto;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 8px;
-        overflow: hidden;
-      }
-      .header {
-        padding: 22px 32px;
-        border-bottom: 1px solid #e5e7eb;
-        font-size: 19px;
-        font-weight: 700;
-        color: #24292f;
-      }
-      .content {
-        padding: 32px;
-      }
-      .heading {
-        margin: 0 0 22px;
-        font-size: 23px;
-        line-height: 1.35;
-        color: #24292f;
-        overflow-wrap: anywhere;
-      }
-      .copy {
-        margin: 0 0 18px;
-        font-size: 15px;
-        line-height: 1.65;
-        color: #3f4650;
-        overflow-wrap: anywhere;
-      }
-      .cta {
-        display: inline-block;
-        padding: 13px 22px;
-        background: #2563eb;
-        color: #ffffff !important;
-        text-decoration: none;
-        font-size: 15px;
-        font-weight: 700;
-        border-radius: 6px;
-      }
-      .footer {
-        padding: 19px 32px;
-        background: #f7f8fa;
-        border-top: 1px solid #e5e7eb;
-        color: #737b87;
-        font-size: 11px;
-        line-height: 1.6;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        body,
-        .outer {
-          background: #101318 !important;
-          color: #e6e8ec !important;
-        }
-        .card {
-          background: #1b2028 !important;
-          border-color: #343b46 !important;
-        }
-        .header {
-          color: #f3f4f6 !important;
-          border-bottom-color: #343b46 !important;
-        }
-        .heading {
-          color: #f3f4f6 !important;
-        }
-        .copy {
-          color: #d0d5dd !important;
-        }
-        .footer {
-          background: #151a21 !important;
-          border-top-color: #343b46 !important;
-          color: #9aa3af !important;
-        }
-      }
-
-      @media only screen and (max-width: 480px) {
-        .outer {
-          padding: 16px 8px !important;
-        }
-        .header {
-          padding: 19px 20px !important;
-        }
-        .content {
-          padding: 25px 20px !important;
-        }
-        .footer {
-          padding: 17px 20px !important;
-        }
-        .heading {
-          font-size: 21px !important;
-        }
-      }
-    </style>
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>A personal message</title>
   </head>
-  <body>
+
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background: #f0f2f5;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1c1e21;
+    "
+  >
     <table
       role="presentation"
-      class="outer"
       width="100%"
       cellpadding="0"
       cellspacing="0"
       border="0"
+      bgcolor="#f0f2f5"
     >
       <tr>
-        <td align="center">
+        <td align="center" style="padding: 30px 12px">
           <table
             role="presentation"
-            class="card"
             width="100%"
             cellpadding="0"
             cellspacing="0"
             border="0"
+            style="max-width: 600px; background: #ffffff; border-radius: 4px"
           >
+            <!-- Header: who this is from (honest attribution) -->
             <tr>
-              <td class="header">Personal Message</td>
+              <td style="padding: 22px 32px; border-bottom: 1px solid #e5e5e5">
+                <div style="font-size: 25px; font-weight: bold; color: #1877f2">
+                  A message from {{SENDER_NAME}}
+                </div>
+              </td>
             </tr>
+
+            <!-- Main message -->
             <tr>
-              <td class="content">
-                <h1 class="heading">{{SUBJECT}}</h1>
-                <p class="copy">Hi {{RECIPIENT_NAME}},</p>
-                <div class="copy">{{MESSAGE_HTML}}</div>
-                <p style="margin: 26px 0 0">
-                  <a class="cta" href="{{BUTTON_URL}}">View message</a>
+              <td style="padding: 30px 32px">
+                <h1
+                  style="
+                    margin: 0 0 24px;
+                    font-size: 23px;
+                    line-height: 31px;
+                    color: #1c1e21;
+                  "
+                >
+                  {{SUBJECT}}
+                </h1>
+
+                <p style="margin: 0 0 18px; font-size: 15px; line-height: 23px">
+                  Hi {{RECIPIENT_NAME}},
+                </p>
+
+                <div style="margin: 0 0 26px; font-size: 15px; line-height: 23px">
+                  {{MESSAGE_HTML}}
+                </div>
+
+                <!-- Recipient -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="margin-bottom: 26px"
+                >
+                  <tr>
+                    <td width="58" valign="middle">
+                      <img
+                        src="https://arnold-nava.github.io/personal-message-email/photo.png"
+                        width="48"
+                        height="48"
+                        alt="{{RECIPIENT_NAME}}"
+                        style="
+                          display: block;
+                          width: 48px;
+                          height: 48px;
+                          border-radius: 50%;
+                          object-fit: cover;
+                          border: 0;
+                        "
+                      />
+                    </td>
+                    <td valign="middle" style="padding-left: 10px">
+                      <div
+                        style="
+                          font-size: 15px;
+                          font-weight: bold;
+                          color: #1c1e21;
+                        "
+                      >
+                        {{RECIPIENT_NAME}}
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Button: opens the apology page -->
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                >
+                  <tr>
+                    <td
+                      align="center"
+                      bgcolor="#1877f2"
+                      style="border-radius: 6px"
+                    >
+                      <a
+                        href="https://arnold-nava.github.io/personal-message-email/?from=email"
+                        style="
+                          display: block;
+                          padding: 14px 20px;
+                          font-size: 16px;
+                          font-weight: bold;
+                          color: #ffffff;
+                          text-decoration: none;
+                        "
+                        >Read my message</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+
+                <p style="margin: 26px 0 0; font-size: 15px; line-height: 23px">
+                  — {{SENDER_NAME}}
                 </p>
               </td>
             </tr>
+
+            <!-- Footer -->
             <tr>
-              <td class="footer">
-                Sent using Personal Message Email. This is an independently
-                created personal message and is not affiliated with any other
-                platform or service.
+              <td
+                style="
+                  padding: 20px 32px;
+                  background: #f5f6f7;
+                  border-top: 1px solid #e4e6eb;
+                "
+              >
+                <p
+                  style="
+                    margin: 0;
+                    font-size: 11px;
+                    line-height: 17px;
+                    color: #8a8d91;
+                  "
+                >
+                  This is a personal message sent by {{SENDER_NAME}}. It is not
+                  an official notice from Facebook, Meta, or any other service.
+                </p>
               </td>
             </tr>
           </table>

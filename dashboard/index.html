@@ -3,19 +3,22 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="robots" content="noindex,nofollow">
-<title>Letter analytics dashboard</title>
+<title>Letter dashboard</title>
 <style>
 :root{color-scheme:dark;--bg:#242424;--card:#121212;--text:#F5F5F5;--muted:#AAAAAA;--blue:#1877F2}
 *{box-sizing:border-box}body{margin:0;padding:32px 16px;background:var(--bg);color:var(--text);font:16px/1.55 Arial,sans-serif}
 main{width:100%;max-width:820px;margin:auto}header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:24px}
-h1{margin:0;font-size:clamp(25px,5vw,34px);line-height:1.15}.panel,.metric{padding:22px;background:var(--card);border:1px solid #303030;border-radius:12px}
+h1{margin:0;font-size:clamp(25px,5vw,34px);line-height:1.15}h2{margin:0 0 4px;font-size:20px}
+.panel,.metric{padding:22px;background:var(--card);border:1px solid #303030;border-radius:12px}.panel{margin-top:18px}
 .login{max-width:440px;margin:48px auto}label{display:block;margin:14px 0 6px;color:var(--muted)}
-input{width:100%;min-height:46px;padding:10px 12px;border:1px solid #555;border-radius:8px;background:#202020;color:var(--text);font:inherit}
+input,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #555;border-radius:8px;background:#202020;color:var(--text);font:inherit}
+textarea{min-height:150px;resize:vertical}
 button{min-height:44px;padding:10px 18px;border:0;border-radius:8px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}
 button.secondary{background:#333;border:1px solid #555}button:disabled{opacity:.6;cursor:wait}:focus-visible{outline:3px solid white;outline-offset:3px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
 .metric{display:flex;flex-direction:column;gap:8px}.metric strong{font-size:clamp(34px,7vw,48px);line-height:1.1;overflow-wrap:anywhere}
-.metric span,.muted,#status{color:var(--muted)}#status{min-height:24px;margin:18px 0 0}a{color:var(--text)}[hidden]{display:none!important}
+.metric span,.muted,#status,#send-status{color:var(--muted)}#status{min-height:24px;margin:18px 0 0}#send-status{min-height:24px;margin-top:14px}
+a{color:var(--text)}[hidden]{display:none!important}
 </style>
 </head>
 <body><main>
@@ -26,14 +29,31 @@ button.secondary{background:#333;border:1px solid #555}button:disabled{opacity:.
 <div class="actions"><button id="login-button" type="submit">Sign in</button></div></form>
 </section>
 <section id="dashboard" hidden>
-<header><div><h1>Letter analytics</h1><div class="muted" id="signed-in-as"></div></div>
-<div class="actions"><button id="refresh" type="button">Refresh totals</button><button id="sign-out" class="secondary" type="button">Sign out</button></div></header>
+<header><div><h1>Letter dashboard</h1><div class="muted" id="signed-in-as"></div></div>
+<div class="actions"><button id="sign-out" class="secondary" type="button">Sign out</button></div></header>
+
+<section class="panel">
+<h2>Send the apology</h2>
+<p class="muted">This sends the fixed apology below, through your own Supabase SMTP. Enter who it goes to — use your own email to test first, then Jem's.</p>
+<div style="padding:16px;border:1px solid #303030;border-radius:8px;background:#1b1b1b;margin:6px 0 4px">
+<div class="muted" style="font-size:13px">From: Arnold &nbsp;·&nbsp; To: Jem Acevedo</div>
+<strong style="display:block;margin:8px 0">I'm sorry, Jem.</strong>
+<div id="preview-body" class="muted" style="font-size:14px;white-space:pre-line"></div>
+</div>
+<label for="to-email">Recipient email</label><input id="to-email" type="email" placeholder="you@example.com to test, then Jem's email" required>
+<div class="actions"><button id="send-now" type="button">Send now</button></div>
+<p id="send-status" role="status"></p>
+</section>
+
+<section class="panel">
+<header><div><h2>Letter analytics</h2></div><div class="actions"><button id="refresh" type="button">Refresh totals</button></div></header>
 <div class="metrics" aria-live="polite">
 <div class="metric"><span>Email button clicks</span><strong id="clicks">—</strong></div>
 <div class="metric"><span>Page visits</span><strong id="visits">—</strong></div>
 <div class="metric"><span>Total active reading time</span><strong id="time">—</strong></div></div>
 <p id="status" role="status">Connect to load totals.</p>
-<p class="muted">These are aggregate totals, not a list of people. They include your own visits and may include duplicate or automated requests. <a href="../">Open the letter page</a>.</p>
+<p class="muted">These are aggregate totals, not a list of people. The letter page no longer counts by default, so these may not change. <a href="../">Open the letter page</a>.</p>
+</section>
 </section></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -43,6 +63,65 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
 const setStatus=m=>$('status').textContent=m;
 const duration=value=>{const s=Number(value)||0;if(s<60)return s+'s';if(s<3600)return Math.floor(s/60)+'m '+s%60+'s';return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'};
+
+// Fixed apology. Only the receiver's email is chosen when sending.
+const SENDER_NAME='Arnold';
+const RECIPIENT_NAME='Jem';
+const SUBJECT="I'm sorry, Jem.";
+const MESSAGE=`I want to apologize for the things I did. It was wrong, and I take responsibility for it. I'm sorry for the hurt I caused you.
+
+I'm not writing this to make excuses or to ask for anything in return. I just needed you to know that I understand I was wrong, and that I'm truly sorry.
+
+If you ever want to talk, I'm here. If not, I understand, and I'll respect that.`;
+
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Same design as email.html, built here so the signed-in dashboard is the only sender.
+function buildEmailHtml(sender,recipient,subject,message){
+ const s=esc(sender||'me'),r=esc(recipient||'there'),sub=esc(subject),msg=esc(message).replace(/\r?\n/g,'<br>');
+ return `<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>A personal message</title></head>
+<body style="margin:0;padding:0;background:#f0f2f5;font-family:Arial,Helvetica,sans-serif;color:#1c1e21">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f0f2f5"><tr><td align="center" style="padding:30px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:4px">
+<tr><td style="padding:22px 32px;border-bottom:1px solid #e5e5e5"><div style="font-size:25px;font-weight:bold;color:#1877f2">A message from ${s}</div></td></tr>
+<tr><td style="padding:30px 32px">
+<h1 style="margin:0 0 24px;font-size:23px;line-height:31px;color:#1c1e21">${sub}</h1>
+<p style="margin:0 0 18px;font-size:15px;line-height:23px">Hi ${r},</p>
+<div style="margin:0 0 26px;font-size:15px;line-height:23px">${msg}</div>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:26px"><tr>
+<td width="58" valign="middle"><img src="https://arnold-nava.github.io/personal-message-email/photo.png" width="48" height="48" alt="${r}" style="display:block;width:48px;height:48px;border-radius:50%;object-fit:cover;border:0"></td>
+<td valign="middle" style="padding-left:10px"><div style="font-size:15px;font-weight:bold;color:#1c1e21">${r}</div></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td align="center" bgcolor="#1877f2" style="border-radius:6px">
+<a href="https://arnold-nava.github.io/personal-message-email/" style="display:block;padding:14px 20px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none">Read my message</a></td></tr></table>
+<p style="margin:26px 0 0;font-size:15px;line-height:23px">— ${s}</p>
+</td></tr>
+<tr><td style="padding:20px 32px;background:#f5f6f7;border-top:1px solid #e4e6eb">
+<p style="margin:0;font-size:11px;line-height:17px;color:#8a8d91">This is a personal message sent by ${s}. It is not an official notice from Facebook, Meta, or any other service.</p>
+</td></tr></table></td></tr></table></body></html>`;
+}
+
+async function sendMessage(){
+ const btn=$('send-now'),st=$('send-status'),to=$('to-email').value.trim();
+ st.style.color='';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){st.textContent='Enter a valid recipient email.';return}
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session){st.textContent='Please sign in again.';return}
+ btn.disabled=true;btn.textContent='Sending…';st.textContent='Sending…';
+ try{
+  const html=buildEmailHtml(SENDER_NAME,RECIPIENT_NAME,SUBJECT,MESSAGE);
+  const res=await fetch(SUPABASE_URL+'/functions/v1/send-message',{method:'POST',
+   headers:{'Content-Type':'application/json',apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token},
+   body:JSON.stringify({to,subject:SUBJECT,html,fromName:SENDER_NAME})});
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(d.error||'Send failed.');
+  st.textContent='Sent to '+to;st.style.color='#3fb950';
+ }catch(error){st.textContent=error.message||'Failed to send.';st.style.color='#f85149'}
+ finally{btn.disabled=false;btn.textContent='Send now'}
+}
+
 async function loadTotals(){
  $('refresh').disabled=true;setStatus('Loading totals…');
  try{
@@ -55,13 +134,14 @@ async function loadTotals(){
  }catch(error){setStatus('Could not load totals: '+(error.message||'Unknown error'))}
  finally{$('refresh').disabled=false}
 }
-function showDashboard(user){$('login-panel').hidden=true;$('dashboard').hidden=false;$('signed-in-as').textContent='Signed in as '+user.email;loadTotals()}
+function showDashboard(user){$('login-panel').hidden=true;$('dashboard').hidden=false;$('signed-in-as').textContent='Signed in as '+user.email;$('preview-body').textContent=MESSAGE;loadTotals()}
 $('login-form').addEventListener('submit',async event=>{
  event.preventDefault();const button=$('login-button');button.disabled=true;button.textContent='Signing in…';
  try{const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;showDashboard(data.user)}
  catch(error){alert('Sign-in failed: '+(error.message||'Check your credentials.'))}
  finally{button.disabled=false;button.textContent='Sign in'}
 });
+$('send-now').addEventListener('click',sendMessage);
 $('refresh').addEventListener('click',loadTotals);
 $('sign-out').addEventListener('click',async()=>{await supabase.auth.signOut();$('dashboard').hidden=true;$('login-panel').hidden=false;$('password').value=''});
 const {data:{session}}=await supabase.auth.getSession();if(session?.user)showDashboard(session.user);
